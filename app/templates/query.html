@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Query Playground{% endblock %}
+{% block heading %}Query Playground{% endblock %}
+{% block content %}
+<form class="surface query-playground" method="post" data-json-validate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label">Database</label><input class="form-control" name="database" value="{{ database or '' }}" required></div>
+    <div class="col-md-4"><label class="form-label">Collection</label><input class="form-control" name="collection" value="{{ collection or '' }}" required></div>
+    <div class="col-md-4"><label class="form-label">Operation</label><select class="form-select" name="operation"><option value="find" {% if operation == 'find' %}selected{% endif %}>find</option><option value="count" {% if operation == 'count' %}selected{% endif %}>count_documents</option><option value="aggregate" {% if operation == 'aggregate' %}selected{% endif %}>aggregate</option></select></div>
+  </div>
+  <div class="query-strip mt-3">
+    <div><label class="form-label">Filter</label><textarea class="form-control json-input" name="filter" rows="5">{{ filter or '{}' }}</textarea></div>
+    <div><label class="form-label">Projection</label><textarea class="form-control json-input" name="projection" rows="5">{{ projection or '{}' }}</textarea></div>
+    <div><label class="form-label">Sort</label><textarea class="form-control json-input" name="sort" rows="5">{{ sort or '{}' }}</textarea></div>
+  </div>
+  <label class="form-label mt-3">Aggregation pipeline</label>
+  <textarea class="form-control json-input" name="pipeline" rows="6">{{ pipeline or '[]' }}</textarea>
+  <div class="row g-3 mt-1">
+    <div class="col-md-2"><label class="form-label">Limit</label><input class="form-control" type="number" name="limit" value="{{ limit or 20 }}"></div>
+    <div class="col-md-2"><label class="form-label">Skip</label><input class="form-control" type="number" name="skip" value="{{ skip or 0 }}"></div>
+    <div class="col-md-8 d-flex align-items-end"><button class="btn btn-primary" type="submit">Run query</button></div>
+  </div>
+</form>
+
+{% if error %}<div class="alert alert-danger mx-4">{{ error }}</div>{% endif %}
+{% if result %}
+<section class="surface">
+  <div class="result-header"><strong>Result: {{ record_count }}</strong><span>{{ execution_ms }} ms</span></div>
+  <pre class="json-block">{{ result }}</pre>
+  <h4 class="mt-3">Executed query</h4><pre class="json-block">{{ query_ran }}</pre>
+</section>
+{% endif %}
+
+<section class="surface">
+  <h3>Query history</h3>
+  <div class="history-list">
+    {% for item in history %}
+      <div class="history-item"><strong>{{ item.operation }}</strong> {{ item.database }}.{{ item.collection }} · {{ item.execution_ms or 0 }}ms · {% if item.success %}OK{% else %}ERR{% endif %}</div>
+    {% else %}<p class="text-secondary">No history.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

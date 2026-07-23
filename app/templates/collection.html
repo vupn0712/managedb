@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ collection }} · MongoDB Local Admin{% endblock %}
+{% block heading %}{{ collection }}{% endblock %}
+{% block primary_actions %}
+  <a class="btn btn-primary btn-sm" href="/databases/{{ database }}/{{ collection }}/new">Add Document</a>
+{% endblock %}
+{% block content %}
+<div class="toolbar surface compact">
+  <a class="btn btn-outline-secondary btn-sm" href="/databases/{{ database }}">← Collections</a>
+  <span class="text-secondary">{{ total }} documents · page {{ page }}/{{ total_pages }}</span>
+  <div class="btn-group btn-group-sm">
+    <button class="btn btn-outline-secondary active" type="button" data-view="table">Table</button>
+    <button class="btn btn-outline-secondary" type="button" data-view="json">JSON</button>
+  </div>
+</div>
+
+<form class="surface query-strip" method="get" data-json-validate>
+  <div>
+    <label class="form-label">Search any value</label>
+    <input class="form-control" name="search" value="{{ search }}" placeholder="email, ObjectId, phone, status...">
+    <small class="text-secondary">Searches serialized document JSON after filter.</small>
+    <label class="form-label mt-3">Filter JSON</label>
+    <textarea class="form-control json-input" name="filter" rows="4">{{ filter_text }}</textarea>
+  </div>
+  <div>
+    <label class="form-label">Quick sort</label>
+    <select class="form-select" name="sort_field">
+      <option value="">Select field...</option>
+      {% for field in sortable_fields %}
+        <option value="{{ field }}" {% if field == sort_field %}selected{% endif %}>{{ field }}</option>
+      {% endfor %}
+    </select>
+    <select class="form-select mt-2" name="sort_dir">
+      <option value="-1" {% if sort_dir == -1 %}selected{% endif %}>Descending</option>
+      <option value="1" {% if sort_dir == 1 %}selected{% endif %}>Ascending</option>
+    </select>
+    <label class="form-label mt-3">Advanced sort JSON</label>
+    <textarea class="form-control json-input" name="sort" rows="3">{{ sort_text }}</textarea>
+  </div>
+  <div>
+    <label class="form-label">Projection JSON</label>
+    <textarea class="form-control json-input" name="projection" rows="4">{{ projection_text }}</textarea>
+  </div>
+  <div class="query-actions">
+    <label class="form-label">Page size</label>
+    <select class="form-select" name="page_size">
+      {% for size in page_sizes %}
+        <option value="{{ size }}" {% if size == page_size %}selected{% endif %}>{{ size }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary w-100 mt-3" type="submit">Find</button>
+  </div>
+</form>
+
+<div class="surface">
+  <div class="result-header mb-2">
+    <strong>Documents</strong>
+    <span class="text-secondary">{{ fields|length }} visible fields</span>
+  </div>
+  <div data-panel="table" class="table-responsive">
+    <table class="table align-middle document-table">
+      <thead><tr>{% for field in fields %}<th>{{ field }}</th>{% endfor %}<th>Actions</th></tr></thead>
+      <tbody>
+      {% for doc in documents %}
+        <tr>
+          {% for field in fields %}<td><code>{{ doc.get(field, '') }}</code></td>{% endfor %}
+          <td class="text-nowrap">
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-copy='{{ documents_json[loop.index0] | e }}'>Copy</button>
+            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#docModal{{ loop.index }}">View</button>
+            <a class="btn btn-sm btn-outline-success" href="/databases/{{ database }}/{{ collection }}/new?clone_from={{ doc._id }}">Clone</a>
+            <a class="btn btn-sm btn-primary" href="/databases/{{ database }}/{{ collection }}/{{ doc._id }}">Edit</a>
+          </td>
+        </tr>
+        <div class="modal fade" id="docModal{{ loop.index }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Document JSON</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><pre class="json-block">{{ documents_json[loop.index0] }}</pre></div>
+          </div></div>
+        </div>
+      {% else %}
+        <tr><td colspan="{{ fields|length + 1 }}" class="text-secondary">No documents.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div data-panel="json" class="d-none">
+    {% for json in documents_json %}<pre class="json-block">{{ json }}</pre>{% endfor %}
+  </div>
+  <nav class="pagination-row">
+    {% set prev_page = page - 1 %}{% set next_page = page + 1 %}
+    <a class="btn btn-outline-secondary {% if page <= 1 %}disabled{% endif %}" href="?search={{ search | urlencode }}&filter={{ filter_text | urlencode }}&sort_field={{ sort_field | urlencode }}&sort_dir={{ sort_dir }}&sort={{ sort_text | urlencode }}&projection={{ projection_text | urlencode }}&page={{ prev_page }}&page_size={{ page_size }}">Prev</a>
+    <span>{{ page }} / {{ total_pages }}</span>
+    <a class="btn btn-outline-secondary {% if page >= total_pages %}disabled{% endif %}" href="?search={{ search | urlencode }}&filter={{ filter_text | urlencode }}&sort_field={{ sort_field | urlencode }}&sort_dir={{ sort_dir }}&sort={{ sort_text | urlencode }}&projection={{ projection_text | urlencode }}&page={{ next_page }}&page_size={{ page_size }}">Next</a>
+  </nav>
+</div>
+{% endblock %}

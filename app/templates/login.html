@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · MongoDB Local Admin</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-card">
+      <div class="brand-block login-brand">
+        <span class="brand-dot"></span>
+        <span><strong>MongoDB Local</strong><small>Protected admin workspace</small></span>
+      </div>
+      <p class="eyebrow">Web authentication</p>
+      <h1>Đăng nhập</h1>
+      <p class="text-secondary">Nhập tài khoản local admin để mở workspace.</p>
+      {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+      <form method="post" action="/login" class="login-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_path }}">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-control" id="username" name="username" value="{{ username }}" autocomplete="username" autofocus required>
+        <label class="form-label mt-3" for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary w-100 mt-4" type="submit">Đăng nhập</button>
+      </form>
+      <p class="login-note">Auth cookie HttpOnly · CSRF protected forms · local-only host guard</p>
+    </section>
+  </main>
+</body>
+</html>

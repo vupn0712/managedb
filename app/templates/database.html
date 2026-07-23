@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Databases · MongoDB Local Admin{% endblock %}
+{% block heading %}{% if database %}{{ database }}{% else %}Databases{% endif %}{% endblock %}
+{% block content %}
+{% if collections is defined %}
+  <div class="toolbar surface compact">
+    <a class="btn btn-outline-secondary btn-sm" href="/databases">← Databases</a>
+    <input class="form-control" placeholder="Filter collections..." data-quick-filter="#collection-list a">
+  </div>
+  <div id="collection-list" class="collection-grid">
+    {% for col in collections %}
+      <a class="collection-tile" href="/databases/{{ database }}/{{ col.name }}">
+        <span class="tile-name">{{ col.name }}</span>
+        <span>{% if col.document_count is none %}Open to count{% else %}{{ col.document_count }} docs{% endif %}</span>
+        <span>{% if col.size is none %}Stats lazy-loaded{% else %}{{ col.size | format_bytes }} · {{ col.index_count }} indexes{% endif %}</span>
+      </a>
+    {% else %}
+      <div class="surface text-secondary">No collections.</div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="toolbar surface compact">
+    <strong>Database browser</strong>
+    <input class="form-control" placeholder="Filter databases..." data-quick-filter="#db-list a">
+  </div>
+  <div id="db-list" class="collection-grid">
+    {% for db in databases %}
+      <a class="collection-tile" href="/databases/{{ db.name }}">
+        <span class="tile-name">{{ db.name }}</span>
+        <span>{{ db.size_on_disk | format_bytes }}</span>
+        <span>{% if db.empty %}empty{% else %}active{% endif %}</span>
+      </a>
+    {% else %}
+      <div class="surface text-secondary">No databases.</div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

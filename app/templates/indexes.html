@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Indexes · {{ collection }}{% endblock %}
+{% block heading %}Indexes{% endblock %}
+{% block content %}
+<div class="grid-two">
+  <section class="surface">
+    <div class="result-header mb-2"><h3 class="mb-0">Indexes</h3><a class="btn btn-outline-secondary btn-sm" href="/databases/{{ database }}/{{ collection }}">Documents</a></div>
+    <div class="list-group list-group-flush">
+      {% for index in indexes %}
+        <div class="list-group-item index-row">
+          <div><strong class="font-monospace">{{ index.name }}</strong><br><small>{{ index.key }}</small><br><small>unique={{ index.unique }} · sparse={{ index.sparse }}</small></div>
+          {% if index.name != '_id_' %}
+            <form method="post" action="/databases/{{ database }}/{{ collection }}/indexes/{{ index.name }}/delete">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger" data-confirm="Delete index {{ index.name }}?">Delete</button>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}<p class="text-secondary mb-0">No indexes.</p>{% endfor %}
+    </div>
+  </section>
+  <form class="surface" method="post" data-json-validate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3>Create index</h3>
+    <label class="form-label">Keys JSON</label><textarea class="form-control json-input" name="keys" rows="6">{
+  "email": 1
+}</textarea>
+    <label class="form-label mt-3">Name</label><input class="form-control" name="name">
+    <div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="unique" value="true" id="unique"><label class="form-check-label" for="unique">unique</label></div>
+    <div class="form-check"><input class="form-check-input" type="checkbox" name="sparse" value="true" id="sparse"><label class="form-check-label" for="sparse">sparse</label></div>
+    <button class="btn btn-primary mt-3">Create</button>
+  </form>
+</div>
+{% endblock %}

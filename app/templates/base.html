@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MongoDB Local Admin{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell compass-shell">
+    <aside class="sidebar compass-sidebar">
+      <a class="brand-block" href="/">
+        <span class="brand-dot"></span>
+        <span><strong>MongoDB Local</strong><small>Compass-style admin</small></span>
+      </a>
+      <nav class="nav flex-column compass-nav">
+        <a class="nav-link {% if request.url.path == '/' %}active{% endif %}" href="/">Connections</a>
+        <a class="nav-link {% if request.url.path.startswith('/databases') %}active{% endif %}" href="/databases">Databases</a>
+        <a class="nav-link {% if request.url.path.startswith('/query') %}active{% endif %}" href="/query">Query Playground</a>
+      </nav>
+      <div class="namespace-tree">
+        <div class="tree-label">Namespace</div>
+        {% if database is defined and database %}
+          <div class="tree-node database-node">▾ {{ database }}</div>
+          {% if collection is defined and collection %}
+            <div class="tree-node collection-node">└ {{ collection }}</div>
+          {% endif %}
+        {% else %}
+          <div class="tree-muted">Chọn database để xem collection.</div>
+        {% endif %}
+      </div>
+      <div class="saved-tree">
+        <div class="tree-label">Saved connections</div>
+        {% set sidebar_saved_connections = saved_connections if saved_connections is defined else list_saved_connections() %}
+        {% for saved in sidebar_saved_connections %}
+          <div class="saved-node">
+            <form method="post" action="/connect" class="saved-connect-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="saved_name" value="{{ saved.name }}">
+              <button class="saved-connect" type="submit" title="{{ saved.safe_uri }}">
+                <span class="saved-name">{{ saved.name }}</span>
+                <span class="saved-uri">{{ saved.safe_uri }}</span>
+              </button>
+            </form>
+            <form method="post" action="/saved-connections/delete">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="name" value="{{ saved.name }}">
+              <button class="saved-delete" data-confirm="Delete saved connection {{ saved.name }}?" aria-label="Delete {{ saved.name }}">×</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="tree-muted">Chưa có saved connection.</div>
+        {% endfor %}
+      </div>
+      <div class="sidebar-note">Local-only · encrypted saved connections</div>
+    </aside>
+    <main class="main-panel compass-main">
+      <header class="topbar compass-header">
+        <div>
+          <p class="eyebrow">{% if database is defined and database %}{{ database }}{% if collection is defined and collection %}.{{ collection }}{% endif %}{% else %}Local workspace{% endif %}</p>
+          <h1>{% block heading %}MongoDB Local Admin{% endblock %}</h1>
+        </div>
+        <div class="header-actions">
+          {% block primary_actions %}{% endblock %}
+          {% if request.state.auth_user is defined %}<span class="auth-user">{{ request.state.auth_user }}</span>{% endif %}
+          <form method="post" action="/logout" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Logout</button>
+          </form>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-theme-toggle>Theme</button>
+        </div>
+      </header>
+      {% if database is defined and collection is defined and database and collection %}
+        <nav class="collection-tabs">
+          <a class="tab-link {% if request.url.path == '/databases/' ~ database ~ '/' ~ collection %}active{% endif %}" href="/databases/{{ database }}/{{ collection }}">Documents</a>
+          <a class="tab-link {% if request.url.path.endswith('/indexes') %}active{% endif %}" href="/databases/{{ database }}/{{ collection }}/indexes">Indexes</a>
+          <a class="tab-link {% if request.url.path.startswith('/query') %}active{% endif %}" href="/query">Query</a>
+          <a class="tab-link {% if request.url.path.endswith('/import-export') %}active{% endif %}" href="/databases/{{ database }}/{{ collection }}/import-export">Import / Export</a>
+        </nav>
+      {% endif %}
+      {% if request.query_params.get('message') %}
+        <div class="alert alert-success compass-alert">{{ request.query_params.get('message') }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

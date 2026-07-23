@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{% if document_id %}Edit{% else %}Add{% endif %} document{% endblock %}
+{% block heading %}{% if document_id %}Edit document{% else %}Add document{% endif %}{% endblock %}
+{% block primary_actions %}<a class="btn btn-outline-secondary btn-sm" href="/databases/{{ database }}/{{ collection }}">Back to Documents</a>{% endblock %}
+{% block content %}
+{% if is_clone %}
+  <div class="alert alert-info mx-4">Cloning document {{ clone_from }}. `_id` was removed so MongoDB can generate a new one.</div>
+{% endif %}
+<form class="surface" method="post" data-json-validate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="result-header mb-2"><label class="form-label mb-0">Document JSON</label>{% if document_id %}<span class="text-secondary font-monospace">{{ document_id }}</span>{% endif %}</div>
+  <textarea class="form-control json-editor json-input" name="document" rows="22" spellcheck="false">{{ document_json }}</textarea>
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <button class="btn btn-primary" type="submit">{% if document_id %}Update{% else %}Insert{% endif %}</button>
+    {% if document_id %}<button class="btn btn-outline-danger" type="submit" formaction="/databases/{{ database }}/{{ collection }}/{{ document_id }}/delete" data-confirm="Delete this document?">Delete</button>{% endif %}
+  </div>
+  {% if document_id %}<p class="text-secondary mt-3 mb-0">`_id` is immutable; backend ignores `_id` on update.</p>{% endif %}
+</form>
+{% endblock %}

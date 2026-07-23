@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Import / Export{% endblock %}
+{% block heading %}Import / Export{% endblock %}
+{% block content %}
+{% if request.query_params.get('inserted') %}<div class="alert alert-success mx-4">Inserted {{ request.query_params.get('inserted') }} records · errors {{ request.query_params.get('errors') }}</div>{% endif %}
+<div class="grid-two">
+  <section class="surface">
+    <div class="result-header mb-2"><h3 class="mb-0">Export</h3><a class="btn btn-outline-secondary btn-sm" href="/databases/{{ database }}/{{ collection }}">Documents</a></div>
+    <p class="text-secondary">Export current collection, capped by MAX_QUERY_LIMIT.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-primary" href="/databases/{{ database }}/{{ collection }}/export?format=json">JSON</a>
+      <a class="btn btn-outline-primary" href="/databases/{{ database }}/{{ collection }}/export?format=jsonl">JSON Lines</a>
+      <a class="btn btn-outline-primary" href="/databases/{{ database }}/{{ collection }}/export?format=csv">CSV</a>
+    </div>
+  </section>
+  <form class="surface" method="post" action="/databases/{{ database }}/{{ collection }}/import" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3>Import</h3>
+    <input class="form-control" type="file" name="file" required>
+    <label class="form-label mt-3">File type</label><select class="form-select" name="file_type"><option value="json">JSON array</option><option value="jsonl">JSON Lines</option><option value="csv">CSV</option></select>
+    <label class="form-label mt-3">Mode</label><select class="form-select" name="mode"><option value="insert">insert only</option><option value="upsert">upsert</option></select>
+    <button class="btn btn-primary mt-3" data-confirm="Import data into this collection?">Import</button>
+  </form>
+</div>
+{% endblock %}
